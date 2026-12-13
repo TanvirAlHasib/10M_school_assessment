@@ -86,6 +86,62 @@ class _MapAssetLoader extends AssetLoader {
 
   @override
   Future<Map<String, dynamic>> load(String path, Locale locale) async {
+    if (locale.languageCode == 'bn') {
+      return {
+        LocaleKeys.appTitle: 'নোটিশ ১০১',
+        LocaleKeys.noticesTitle: 'নোটিশসমূহ',
+        LocaleKeys.markAllRead: 'সব পঠিত করুন',
+        LocaleKeys.filterAll: 'সবগুলো',
+        LocaleKeys.filterUnread: 'অপঠিত',
+        LocaleKeys.categoryExams: 'পরীক্ষা',
+        LocaleKeys.categoryClasses: 'ক্লাস',
+        LocaleKeys.categoryGeneral: 'সাধারণ',
+        LocaleKeys.badgeNew: 'নতুন',
+        LocaleKeys.openAttachment: 'সংযুক্তি খুলুন',
+        LocaleKeys.attachmentOpenFailed: 'সংযুক্তি লিংক খোলা যায়নি',
+        LocaleKeys.emptyTitle: 'এখনও কোনো নোটিশ নেই',
+        LocaleKeys.emptySubtitle: 'আপনার স্কুলের নতুন নোটিশ এখানে দেখা যাবে',
+        LocaleKeys.unreadEmptyTitle: 'সব নোটিশ পড়া হয়ে গেছে',
+        LocaleKeys.unreadEmptySubtitle: 'এই তালিকার সব নোটিশ আপনি পড়েছেন',
+        LocaleKeys.errorTitle: 'নোটিশ লোড করা যায়নি',
+        LocaleKeys.errorSubtitle:
+            'আপনার ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।',
+        LocaleKeys.retry: 'আবার চেষ্টা করুন',
+        LocaleKeys.retryUpper: 'আবার চেষ্টা',
+        LocaleKeys.saveFailedMessage: 'পঠিত হিসেবে সংরক্ষণ করা যায়নি',
+        LocaleKeys.saveAllFailedMessage:
+            'সবগুলো পঠিত হিসেবে সংরক্ষণ করা যায়নি',
+        LocaleKeys.unreadFailedMessage: 'অপঠিত হিসেবে সংরক্ষণ করা যায়নি',
+        LocaleKeys.markedAsRead: 'পঠিত হিসেবে চিহ্নিত হয়েছে',
+        LocaleKeys.markedAsUnread: 'অপঠিত হিসেবে চিহ্নিত হয়েছে',
+        LocaleKeys.undo: 'পূর্বাবস্থায় ফিরুন',
+        LocaleKeys.swipeMarkRead: 'পঠিত করুন',
+        LocaleKeys.swipeMarkUnread: 'অপঠিত করুন',
+        LocaleKeys.preferencesTitle: 'ভাষা, থিম ও ডিবাগ',
+        LocaleKeys.languageLabel: 'ভাষা',
+        LocaleKeys.languageEnglish: 'English',
+        LocaleKeys.languageBangla: 'বাংলা',
+        LocaleKeys.themeLabel: 'থিম',
+        LocaleKeys.themeLight: 'লাইট',
+        LocaleKeys.themeDark: 'ডার্ক',
+        LocaleKeys.themeSystem: 'সিস্টেম',
+        LocaleKeys.debugSectionTitle: 'মক এপিআই নিয়ন্ত্রণ',
+        LocaleKeys.debugFailNextLoad: 'পরবর্তী লোড একবার ব্যর্থ করুন',
+        LocaleKeys.debugFailNextLoadDesc:
+            'পরবর্তী ফেচ বা রিফ্রেশে এরর স্টেট দেখাবে',
+        LocaleKeys.debugFailNextSave: 'পরবর্তী সেভ একবার ব্যর্থ করুন',
+        LocaleKeys.debugFailNextSaveDesc:
+            'পরবর্তী মার্ক-রিড অ্যাকশনে রোলব্যাক দেখাবে',
+        LocaleKeys.debugEmptyResponse: 'খালি রেসপন্স সিমুলেট করুন',
+        LocaleKeys.debugEmptyResponseDesc:
+            'GET /notices থেকে খালি তালিকা পাঠাবে',
+        LocaleKeys.debugResetMock: 'মক ও লোকাল রিড স্টেট রিসেট করুন',
+        LocaleKeys.debugResetDone: 'মক এপিআই ও লোকাল রিড স্টেট রিসেট হয়েছে',
+        LocaleKeys.accessibilityUnread: 'অপঠিত নোটিশ',
+        LocaleKeys.accessibilityRead: 'পঠিত নোটিশ',
+        LocaleKeys.accessibilityControls: 'ভাষা, থিম এবং ডিবাগ নিয়ন্ত্রণ',
+      };
+    }
     return {
       LocaleKeys.appTitle: 'Notice 101',
       LocaleKeys.noticesTitle: 'Notices',
@@ -194,7 +250,10 @@ Future<void> _pumpNoticesApp(
           child: MaterialApp(
             theme: AppTheme.light,
             darkTheme: AppTheme.dark,
-            localizationsDelegates: context.localizationDelegates,
+            localizationsDelegates: [
+              ...context.localizationDelegates,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
             supportedLocales: context.supportedLocales,
             locale: context.locale,
             home: const NoticesScreen(),
@@ -355,5 +414,31 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('New'), findsNWidgets(2));
+  });
+
+  testWidgets('switches language between English and Bangla without crashing', (
+    tester,
+  ) async {
+    final repo = _FakeNoticeRepository(_sampleNotices());
+    await _pumpNoticesApp(tester, repository: repo);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Notices'), findsOneWidget);
+    expect(find.text('Class rescheduled'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.tune_rounded));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('বাংলা'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('নোটিশসমূহ'), findsOneWidget);
+    expect(find.text('ক্লাসের সময় পরিবর্তন'), findsOneWidget);
+
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Notices'), findsOneWidget);
+    expect(find.text('Class rescheduled'), findsOneWidget);
   });
 }

@@ -90,7 +90,7 @@ lib/
 ---
 
 ## Screenshots & Screen Recording
-- Capture screenshots of **Notices (Light & Dark, EN & BN)**, **Notice opened (in place)**, **Save failed (rollback)**, **Loading**, **Empty / Unread caught up**, and **Error**, plus a 30-second phone recording under `docs/media/` before final submission.
+- Capture screenshots of **Notices (Light & Dark, EN & BN)**, **Notice opened (in place)**, **Save failed (rollback)**, **Loading**, **Empty / Unread caught up**, and **Error**, plus a 43-second phone recording under `docs/media/`
 
 ---
 
